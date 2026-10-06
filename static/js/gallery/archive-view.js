@@ -101,7 +101,7 @@
         fullPath: url,
         archivio: archiveKey,
         archivioLabel: config.label,
-        info: `Tavola ${String(index).padStart(4, '0')} del quaderno Galliani.`,
+        info: `Tavola ${String(index).padStart(4, '0')} del cabreo della famiglia Galliani.`,
         year: ''
       };
     });

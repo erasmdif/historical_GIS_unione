@@ -1759,7 +1759,7 @@
     return `<section class="cg-reader">
       <img class="cg-reader__decoration" src="${readerDecoration}" alt="" aria-hidden="true" loading="lazy" />
       <header class="cg-reader__head">
-        <div><span>Quaderno Galliani</span><h3>${esc(current.label)}</h3></div>
+        <div><span>Cabreo della famiglia Galliani</span><h3>${esc(current.label)}</h3></div>
         <button type="button" data-cg-open-image="${esc(current.src)}" data-cg-image-label="${esc(current.label)}" aria-label="Ingrandisci la tavola"><i class="bi bi-arrows-fullscreen"></i></button>
       </header>
       <div class="cg-reader__stage">
@@ -1854,7 +1854,7 @@
       <section class="castelnuovo-gallery">
         <header class="castelnuovo-gallery__hero castelnuovo-gallery__hero--illustrated">
           <div class="castelnuovo-gallery__hero-copy">
-            <span class="castelnuovo-gallery__eyebrow"><i class="bi bi-bank"></i> Quaderno Galliani</span>
+            <span class="castelnuovo-gallery__eyebrow"><i class="bi bi-bank"></i> Cabreo della famiglia Galliani</span>
             <h2>${esc(config.splitTitle || config.label || 'Castelnuovo Galliani')}</h2>
             <p>${esc(config.lead || config.gallerySummary || '')}</p>
           </div>

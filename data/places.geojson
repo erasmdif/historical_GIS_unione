@@ -1251,7 +1251,7 @@
       "properties": {
         "fid": 32,
         "mappa": "VG_130",
-        "descrizione": "Casa urbana attribuita alla famiglia Tattici, attestata nelle carte del 1816-1818 immediatamente a sud della chiesa parrocchiale entro il nucleo fortificato di Vignola. Non sono emerse conferme esterne sicure sul toponimo o sulla famiglia in rapporto a questo specifico immobile, per cui la voce conserva soprattutto valore di memoria proprietaria registrata dalla cartografia.",
+        "descrizione": "Casa urbana attribuita alla famiglia Iattici, attestata nelle carte del 1816-1818 immediatamente a sud della chiesa parrocchiale entro il nucleo fortificato di Vignola. Non sono emerse conferme esterne sicure sul toponimo o sulla famiglia in rapporto a questo specifico immobile, per cui la voce conserva soprattutto valore di memoria proprietaria registrata dalla cartografia.",
         "identificazione_attuale": "Probabile edificio addossato al lato meridionale del comparto parrocchiale nel centro storico; identificazione topografica.",
         "note Marcello": "Il cognome dovrebbe essere Iatici. Vedi Catasto del 1786 e successivi fogli di popolazione.",
         "tipologia": "edificio sacro",
@@ -1264,7 +1264,7 @@
         "region": null,
         "historical_province": null,
         "parent_id": 1188,
-        "name": "Casa Tattici"
+        "name": "Casa Iattici"
       },
       "geometry": null
     },
@@ -2418,7 +2418,7 @@
       "properties": {
         "fid": 57,
         "mappa": "VG_54",
-        "descrizione": "Fontana urbana collocata al centro della Mezzaluna, verosimilmente con funzione ornamentale e di servizio al vicino spazio di mercato. La presenza di un punto d'acqua strutturato è coerente con l'uso civico dell'area nella Vignola tardo-ottocentesca.",
+        "descrizione": "Fontana urbana collocata al centro della Mezaluna, verosimilmente con funzione ornamentale e di servizio al vicino spazio di mercato. La presenza di un punto d'acqua strutturato è coerente con l'uso civico dell'area nella Vignola tardo-ottocentesca.",
         "identificazione_attuale": "Probabile area centrale dell'odierno comparto di Piazza Braglia / Piazza delle Erbe; la presenza di una fontana è dedotta dal simbolo cartografico e dal confronto con le sistemazioni successive.",
         "note Marcello": "Ubicazione: area attuale confluenza tra viale Mazzini e Corso Italia, come le latrine e la stazione del tranway Vignola-Bologna, vedi n. 67.",
         "tipologia": "edificio civile",
@@ -3111,7 +3111,7 @@
         "fid": 65,
         "mappa": "VG_54",
         "descrizione": "Probabile fabbricato di latrine pubbliche o di servizio collocato nel comparto della stazione e del mercato tardo-ottocentesco di Vignola. La sigla 'PP' è interpretata in via prudenziale come riferimento a una funzione pubblica; il dato resta tuttavia dipendente dalla sola lettura cartografica.",
-        "identificazione_attuale": "Area da collocare a nord della Mezzaluna e a ovest del comparto della stazione/tramway della Modena-Vignola; identificazione puramente topografica senza riscontro esterno diretto.",
+        "identificazione_attuale": "Area da collocare a nord della Mezaluna e a ovest del comparto della stazione/tramway della Modena-Vignola; identificazione puramente topografica senza riscontro esterno diretto.",
         "note Marcello": "Ubicazione: area attuale confluenza tra viale Mazzini e Corso Italia, come le latrine e la stazione del tranway Vignola-Bologna, vedi n. 59.",
         "tipologia": "possedimento",
         "wikipedia": null,
@@ -4927,7 +4927,7 @@
       "properties": {
         "fid": 89,
         "mappa": "VG_69",
-        "descrizione": "Spazio di mercato urbano attestato in età tardo-ottocentesca con funzioni annonarie. Nella cartografia di fine secolo è associato anche al toponimo Mezzaluna, che ne descrive la particolare conformazione planimetrica prima delle trasformazioni novecentesche dell'isolato. L'area costituiva uno dei principali spazi di scambio e di ridistribuzione commerciale del margine nord del centro storico, in rapporto sia alla rete viaria sia ai sistemi di trasporto su ferro e su tram.",
+        "descrizione": "Spazio di mercato urbano attestato in età tardo-ottocentesca con funzioni annonarie. Nella cartografia di fine secolo è associato anche al toponimo Mezaluna, che ne descrive la particolare conformazione planimetrica prima delle trasformazioni novecentesche dell'isolato. L'area costituiva uno dei principali spazi di scambio e di ridistribuzione commerciale del margine nord del centro storico, in rapporto sia alla rete viaria sia ai sistemi di trasporto su ferro e su tram.",
         "identificazione_attuale": "Corrisponde approssimativamente al comparto oggi compreso tra via Pietro Minghetti, via Giuseppe Mazzini, via Alessandro Plessi e via Giordano Bruno, con estensione verso il parcheggio SABA; l'identificazione si fonda sul confronto planimetrico e sulla persistenza della funzione di spazio aperto urbano.",
         "note Marcello": "Il toponimo esatto è Mezaluna e per larga parte corrisponde all'attuale Corso Italia.",
         "tipologia": "edificio civile",
@@ -7418,7 +7418,7 @@
         "fid": 125,
         "mappa": "VG_54",
         "descrizione": "Stazione o fermata urbana della tranvia a vapore Bologna-Vignola, linea inaugurata nel 1883 e sostituita nel 1938 dalla ferrovia Casalecchio-Vignola. La presenza nella cartografia del 1894 mostra il raccordo fra il sistema ferroviario modenese e quello tranviario bolognese, con forte impatto sulla mobilità e sul commercio locale.",
-        "identificazione_attuale": "Da collocare nel settore settentrionale del centro di Vignola, presso la Mezzaluna e l'incrocio con gli Stradoni; l'identificazione si fonda sulla descrizione archivistica della mappa 54, che menziona proprio la collocazione della stazione del tram Vignola-Bologna.",
+        "identificazione_attuale": "Da collocare nel settore settentrionale del centro di Vignola, presso la Mezaluna e l'incrocio con gli Stradoni; l'identificazione si fonda sulla descrizione archivistica della mappa 54, che menziona proprio la collocazione della stazione del tram Vignola-Bologna.",
         "note Marcello": "D'accordo. Vedi anche nn. 59 e 67.",
         "tipologia": "edificio civile",
         "wikipedia": null,
@@ -17317,7 +17317,7 @@
         "region": null,
         "historical_province": null,
         "parent_id": 663,
-        "name": "Mezzaluna"
+        "name": "Mezaluna"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -30469,7 +30469,7 @@
         "region": null,
         "historical_province": null,
         "parent_id": 32,
-        "name": "Tattici"
+        "name": "Iattici"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -41982,7 +41982,7 @@
         "region": null,
         "historical_province": null,
         "parent_id": 661,
-        "name": "Tattici"
+        "name": "Iattici"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -42757,9 +42757,9 @@
       "properties": {
         "fid": 595,
         "mappa": "VG_69",
-        "descrizione": "Serie di appezzamenti numerati in corrispondenza della Mezzaluna o degli ex terreni Bellucci. La differenza rispetto alla mappa gemella 69bis, che riporta sei appezzamenti disposti diversamente, suggerisce che la geometria possa riflettere una diversa proposta del piano regolatore per l’ampliamento della città.",
-        "identificazione_attuale": "Area da collocare nel comparto della Mezzaluna/ex terreni Bellucci; identificazione fondata sulla geometria della mappa 69 e sul confronto interno con la mappa 69bis.",
-        "note Marcello": "Serie di appezzamenti numerati in corrispondenza di Mezzaluna/ex terreni Bellucci. Data la differenza tra la mappa 69 e la \"gemella\" 69bis (che riporta 6 appezzamenti differentemente dislocati), per il resto identiche, è possibile che si tratti di differenti proposte del piano regolatore per l'ampliamento della città.",
+        "descrizione": "Serie di appezzamenti numerati in corrispondenza della Mezaluna o degli ex terreni Bellucci. La differenza rispetto alla mappa gemella 69bis, che riporta sei appezzamenti disposti diversamente, suggerisce che la geometria possa riflettere una diversa proposta del piano regolatore per l’ampliamento della città.",
+        "identificazione_attuale": "Area da collocare nel comparto della Mezaluna/ex terreni Bellucci; identificazione fondata sulla geometria della mappa 69 e sul confronto interno con la mappa 69bis.",
+        "note Marcello": "Serie di appezzamenti numerati in corrispondenza di Mezaluna/ex terreni Bellucci. Data la differenza tra la mappa 69 e la \"gemella\" 69bis (che riporta 6 appezzamenti differentemente dislocati), per il resto identiche, è possibile che si tratti di differenti proposte del piano regolatore per l'ampliamento della città.",
         "tipologia": "appezzamento",
         "wikipedia": null,
         "wikidata": null,
@@ -43483,7 +43483,7 @@
         "region": null,
         "historical_province": null,
         "parent_id": 1606,
-        "name": "[Terreni del ]Sig. Giovanni Barari"
+        "name": "[Terreni del ]Sig. Giovanni Barani"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -43604,7 +43604,7 @@
         "region": null,
         "historical_province": null,
         "parent_id": 1606,
-        "name": "[Terreni della ] sig. Anna Maria Brighenti Caveloni"
+        "name": "[Terreni della ] sig. Anna Maria Brighenti Cavedoni"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -49408,7 +49408,7 @@
         "region": null,
         "historical_province": null,
         "parent_id": 1188,
-        "name": "Tattici"
+        "name": "Iattici"
       },
       "geometry": null
     },
@@ -49441,9 +49441,9 @@
       "properties": {
         "fid": 663,
         "mappa": "VG_54",
-        "descrizione": "Spazio urbano attestato come Mezzaluna e interpretato come piazza o area aperta del comparto omonimo. La documentazione interna al dataset segnala anche una corrispondenza con la mappa 130, da trattare insieme alla geometria della mappa 54.",
-        "identificazione_attuale": "Da ricondurre al comparto della Mezzaluna, in rapporto con gli ex terreni Bellucci e con le successive trasformazioni urbanistiche dell’area; l’identificazione resta fondata sul confronto tra le mappe collegate nel dataset.",
-        "note Marcello": "Creato da indicazione nel CSV: parent unico per Mezzaluna/Mezza Luna.",
+        "descrizione": "Spazio urbano attestato come Mezaluna e interpretato come piazza o area aperta del comparto omonimo. La documentazione interna al dataset segnala anche una corrispondenza con la mappa 130, da trattare insieme alla geometria della mappa 54.",
+        "identificazione_attuale": "Da ricondurre al comparto della Mezaluna, in rapporto con gli ex terreni Bellucci e con le successive trasformazioni urbanistiche dell’area; l’identificazione resta fondata sul confronto tra le mappe collegate nel dataset.",
+        "note Marcello": "Creato da indicazione nel CSV: parent unico per Mezaluna/Mezza Luna.",
         "tipologia": "edificio civile",
         "wikipedia": null,
         "wikidata": null,
@@ -49454,7 +49454,7 @@
         "region": null,
         "historical_province": null,
         "parent_id": 1188,
-        "name": "Piazza di Mezzaluna"
+        "name": "Piazza di Mezaluna"
       },
       "geometry": null
     },
@@ -55148,7 +55148,7 @@
         "province": "Modena",
         "region": "Emilia-Romagna",
         "historical_province": null,
-        "parent_id": null,
+        "parent_id": 739,
         "name": "Mulino di Savignano"
       },
       "geometry": {
@@ -76753,7 +76753,7 @@
         "province": "Modena",
         "region": "Emilia-Romagna",
         "historical_province": null,
-        "parent_id": null,
+        "parent_id": 739,
         "name": "Rio dell'Orzo"
       },
       "geometry": {
@@ -76811,7 +76811,7 @@
         "province": "Modena",
         "region": "Emilia-Romagna",
         "historical_province": null,
-        "parent_id": null,
+        "parent_id": 739,
         "name": "Ponte Alto"
       },
       "geometry": {
@@ -76840,7 +76840,7 @@
         "province": "Modena",
         "region": "Emilia-Romagna",
         "historical_province": null,
-        "parent_id": null,
+        "parent_id": 739,
         "name": "Ponte Finoto"
       },
       "geometry": {
