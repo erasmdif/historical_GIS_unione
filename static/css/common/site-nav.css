@@ -33,4 +33,16 @@ body.detail-page .site-nav__link:hover{ background: rgba(15,23,42,.62); border-c
 body.webgis-page .site-nav__link.is-active,
 body.detail-page .site-nav__link.is-active{ color: #fed7aa; background: rgba(194,65,12,.22); border-color: rgba(249,115,22,.22); }
 @media (max-width: 860px){ .site-nav__inner{ width: min(100%, calc(100% - 18px)); gap: 10px; } .site-nav__title{ max-width: 170px; } .site-nav__link{ padding: 0 12px; min-height: 38px; } }
-@media (max-width: 640px){ :root{ --site-nav-h: 64px; } .site-nav__eyebrow,.site-nav__title{ display:none; } .site-nav__brand-mark{ width:38px; height:38px; border-radius:12px; } .site-nav__links{ gap:6px; } .site-nav__link{ width:40px; min-width:40px; padding:0; justify-content:center; } .site-nav__link span{ display:none; } }
+@media (max-width: 760px){
+  :root{ --site-nav-h: 64px; }
+  .site-nav__brand-mark{ width:38px; height:38px; border-radius:12px; }
+  .site-nav__links{ gap:6px; }
+  .site-nav__link{ position:relative; width:40px; min-width:40px; padding:0; justify-content:center; }
+  .site-nav__link span{ position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}
+@media (max-width: 400px){
+  .site-nav__inner{ gap:6px; }
+  .site-nav__brand-mark{ width:34px; height:34px; }
+  .site-nav__links{ gap:3px; }
+  .site-nav__link{ box-sizing:border-box; width:clamp(30px, 10vw, 38px); min-width:0; }
+}

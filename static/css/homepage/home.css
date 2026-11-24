@@ -152,6 +152,7 @@ body[data-rail-theme="heritage"] .rail-quote{border-top-color:rgba(237,231,218,.
 .feature-panel--families{--feature-bg:url('../../../images/other_images/home/feature_bg_families.webp')}
 .feature-panel--archives{--feature-bg:url('../../../images/other_images/home/feature_bg_archives.webp')}
 .feature-panel--city{--feature-bg:url('../../../images/other_images/home/feature_bg_city.webp')}
+.feature-panel--feudo{--feature-bg:url('../../../images/other_images/info/feudo_unione/carta_vignola_ricci_confortini.webp');background-position:center 36%}
 
 .feature-number{position:absolute;top:17px;left:18px;z-index:4;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(36,50,61,.90);color:#fff;font-family:var(--serif);font-size:.86rem;border:1px solid rgba(255,255,255,.22);box-shadow:0 6px 16px rgba(36,50,61,.20)}
 .feature-copy{position:relative;z-index:3;display:grid;gap:10px;margin:0 14px 14px;padding:28px 24px 24px;min-height:214px;border:1px solid rgba(255,255,255,.46);border-radius:24px;background:rgba(250,247,240,.88);backdrop-filter:blur(7px) saturate(.9);box-shadow:0 12px 28px rgba(36,50,61,.13)}
