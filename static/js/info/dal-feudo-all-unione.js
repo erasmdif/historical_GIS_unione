@@ -78,28 +78,142 @@
       row.append(labels,bar);union.append(row);
     }
   }
+  // Confini amministrativi OSM scaricati una sola volta e conservati nel progetto.
+  // Le carte sono inquadramenti attuali: la cronologia dei grafici resta distinta.
+  const municipalityNames = {
+    'Castelnuovo Rangone':'Castelnuovo',
+    'Castelvetro di Modena':'Castelvetro',
+    'Marano sul Panaro':'Marano',
+    'Savignano sul Panaro':'Savignano'
+  };
+  const coordsOf = (geometry, out=[]) => {
+    if (!geometry) return out;
+    const visit = node => {
+      if (typeof node[0] === 'number') { out.push(node); return; }
+      node.forEach(visit);
+    };
+    visit(geometry.coordinates);
+    return out;
+  };
+  const centerOf = geometry => {
+    const pts=coordsOf(geometry);
+    return [(Math.min(...pts.map(p=>p[0]))+Math.max(...pts.map(p=>p[0])))/2,
+            (Math.min(...pts.map(p=>p[1]))+Math.max(...pts.map(p=>p[1])))/2];
+  };
+  const mapError = message => {
+    ['territory-silent-map','territory-osm-map'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el) el.textContent=message;
+    });
+  };
+  fetch(new URL('../../../data/terre_castelli_confini_osm.geojson',document.baseURI))
+    .then(response => {if(!response.ok) throw Error(response.status); return response.json();})
+    .then(collection => {
+      const all=collection.features;
+      const province=all.find(f=>f.properties.name==='Provincia di Modena');
+      const towns=all.filter(f=>f!==province);
+      if (!province || towns.length!==8) throw Error('Confini incompleti');
+      // Carta muta auto-contenuta: proiezione Web Mercator, applicata agli stessi vettori.
+      const silent=$('#territory-silent-map'), W=720, H=640, pad=26;
+      const merc=([lon,lat])=>[lon*Math.PI/180,Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))];
+      const extent=coordsOf(province.geometry).map(merc);
+      const xs=extent.map(p=>p[0]), ys=extent.map(p=>p[1]);
+      const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
+      const factor=Math.min((W-2*pad)/(maxX-minX),(H-2*pad)/(maxY-minY));
+      const x0=(W-(maxX-minX)*factor)/2, y0=(H-(maxY-minY)*factor)/2;
+      const project=p=>{const [x,y]=merc(p);return [x0+(x-minX)*factor,H-y0-(y-minY)*factor];};
+      const rings=g=>g.type==='Polygon'?[g.coordinates]:g.coordinates;
+      const path=g=>rings(g).map(poly=>poly.map(ring=>ring.map((pt,i)=>{
+        const [x,y]=project(pt);
+        return (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+      }).join(' ')+'Z').join(' ')).join(' ');
+      if(silent) {
+        silent.replaceChildren();
+        const ns='http://www.w3.org/2000/svg';
+        const svg=document.createElementNS(ns,'svg');
+        svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+        svg.setAttribute('role','presentation');
+        const draw=(g,cls,title)=>{
+          const shape=document.createElementNS(ns,'path');
+          shape.setAttribute('d',path(g));shape.setAttribute('class',cls);
+          const t=document.createElementNS(ns,'title');t.textContent=title;shape.append(t);
+          svg.append(shape);
+        };
+        draw(province.geometry,'territory-map__province','Provincia di Modena');
+        towns.forEach(f=>draw(f.geometry,'territory-map__municipality',f.properties.name));
+        silent.append(svg);
+        const legend=document.createElement('div');
+        legend.className='territory-map__caption';
+        legend.textContent='PROVINCIA DI MODENA  ·  TERRE DI CASTELLI';
+        silent.append(legend);
+      }
+      const osm=$('#territory-osm-map');
+      if(osm && typeof L!=='undefined') {
+        osm.replaceChildren();
+        const map=L.map(osm,{scrollWheelZoom:false,zoomControl:true,preferCanvas:true});
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+          maxZoom:18, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+        }).addTo(map);
+        const outline=L.geoJSON(province,{style:{color:'#795b45',weight:1.5,fill:false,opacity:.78}}).addTo(map);
+        const layers=L.geoJSON(towns,{style:()=>({color:'#8f3f28',weight:2.5,fillColor:'#ae5a38',fillOpacity:.27}),
+          onEachFeature:(f,layer)=>layer.bindTooltip(f.properties.name,{sticky:true})
+        }).addTo(map);
+        towns.forEach(f=>{
+          const [lon,lat]=centerOf(f.geometry),name=municipalityNames[f.properties.name]||f.properties.name;
+          const offsets={'Vignola':[-.012,.003],'Savignano sul Panaro':[.008,-.003]};
+          const [dx,dy]=offsets[f.properties.name]||[0,0];
+          L.marker([lat+dy,lon+dx],{interactive:false,icon:L.divIcon({className:'territory-map__leaflet-label',html:'<span>'+name+'</span>',iconSize:[100,24],iconAnchor:[50,12]})}).addTo(map);
+        });
+        map.fitBounds(layers.getBounds().pad(.12),{maxZoom:11});
+        // Una carta nascosta prima della visualizzazione può avere dimensioni provvisorie.
+        requestAnimationFrame(()=>map.invalidateSize());
+        void outline;
+      } else if(osm) {
+        osm.textContent='La base cartografica non è disponibile. Lo schema dei confini è visibile nella sezione successiva.';
+      }
+    })
+    .catch(()=>mapError('Confini temporaneamente non disponibili. Riprova dopo aver caricato la pagina dal server del sito.'));
+
   // Lightbox a zoom per i documenti: rotella, doppio clic e trascinamento.
   const lightbox=$('#lightbox'), pic=$('#lightbox-img'), caption=$('#lightbox-caption'), original=$('#lightbox-original');
-  const viewport=$('.lightbox-viewport');let src='',scale=1,tx=0,ty=0,drag=null;
-  const paint=()=>{if(pic)pic.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;};
-  const reset=()=>{scale=1;tx=0;ty=0;paint();};
+  const viewport=$('.lightbox-viewport');let src='',scale=1,fit=1,tx=0,ty=0,drag=null;
+  const limits=()=>{
+    const w=Math.max(0,(pic.naturalWidth*scale-viewport.clientWidth)/2);
+    const h=Math.max(0,(pic.naturalHeight*scale-viewport.clientHeight)/2);
+    tx=Math.max(-w,Math.min(w,tx));ty=Math.max(-h,Math.min(h,ty));
+  };
+  const paint=()=>{limits();pic.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;};
+  const reset=()=>{
+    if(!pic.naturalWidth||!viewport.clientWidth)return;
+    fit=Math.min(viewport.clientWidth*.96/pic.naturalWidth,viewport.clientHeight*.96/pic.naturalHeight);
+    scale=fit;tx=0;ty=0;paint();
+  };
+  const zoom=(multiplier)=>{
+    if(!pic.naturalWidth)return;
+    scale=Math.max(fit,Math.min(Math.max(4,fit*12),scale*multiplier));
+    if(scale===fit){tx=0;ty=0;}paint();
+  };
   function close(){if(lightbox)lightbox.hidden=true;document.body.style.overflow='';drag=null;reset();}
   $$('.image-open').forEach(button => button.addEventListener('click',()=>{
     src=button.dataset.image||'';if(!src)return;
     pic.src=new URL(src,document.baseURI).href;
     pic.alt=$('img',button)?.alt||'Riproduzione documentaria';
     caption.textContent=button.dataset.caption||pic.alt;
-    lightbox.hidden=false;document.body.style.overflow='hidden';reset();
+    lightbox.hidden=false;document.body.style.overflow='hidden';
+    if(pic.complete)reset();
     $('#lightbox-close')?.focus();
   }));
   $('#lightbox-close')?.addEventListener('click',close);
   original?.addEventListener('click',()=>{if(src)window.open(new URL(src,document.baseURI).href,'_blank','noopener,noreferrer');});
   lightbox?.addEventListener('click',ev=>{if(ev.target===lightbox)close();});
-  document.addEventListener('keydown',ev=>{if(!lightbox||lightbox.hidden)return;if(ev.key==='Escape'){close();}if(ev.key==='+'||ev.key==='='){scale=Math.min(8,scale*1.25);paint();}if(ev.key==='-'){scale=Math.max(1,scale/1.25);paint();}if(ev.key==='0')reset();});
-  viewport?.addEventListener('wheel',ev=>{if(lightbox.hidden)return;ev.preventDefault();const next=Math.max(1,Math.min(8,scale*(ev.deltaY>0?.88:1.14)));scale=next;if(scale===1){tx=0;ty=0;}paint();},{passive:false});
-  viewport?.addEventListener('dblclick',()=>{scale=scale===1?2.5:1; if(scale===1){tx=0;ty=0;}paint();});
-  viewport?.addEventListener('pointerdown',ev=>{if(scale===1)return;drag={x:ev.clientX,y:ev.clientY,tx,ty};viewport.setPointerCapture(ev.pointerId);});
+  pic?.addEventListener('load',()=>{if(!lightbox.hidden)reset();});
+  pic?.addEventListener('dragstart',ev=>ev.preventDefault());
+  window.addEventListener('resize',()=>{if(!lightbox.hidden)reset();});
+  document.addEventListener('keydown',ev=>{if(!lightbox||lightbox.hidden)return;if(ev.key==='Escape'){close();}if(ev.key==='+'||ev.key==='=')zoom(1.25);if(ev.key==='-')zoom(.8);if(ev.key==='0')reset();});
+  viewport?.addEventListener('wheel',ev=>{if(lightbox.hidden)return;ev.preventDefault();zoom(ev.deltaY>0?.88:1.14);},{passive:false});
+  viewport?.addEventListener('dblclick',()=>{if(!lightbox.hidden)zoom(scale<=fit*1.01?2.5:fit/scale);});
+  viewport?.addEventListener('pointerdown',ev=>{if(lightbox.hidden)return;ev.preventDefault();drag={x:ev.clientX,y:ev.clientY,tx,ty};viewport.setPointerCapture(ev.pointerId);});
   viewport?.addEventListener('pointermove',ev=>{if(!drag)return;tx=drag.tx+(ev.clientX-drag.x);ty=drag.ty+(ev.clientY-drag.y);paint();});
-  viewport?.addEventListener('pointerup',()=>drag=null);
+  viewport?.addEventListener('pointerup',ev=>{drag=null;if(viewport.hasPointerCapture(ev.pointerId))viewport.releasePointerCapture(ev.pointerId);});
   viewport?.addEventListener('pointercancel',()=>drag=null);
 })();

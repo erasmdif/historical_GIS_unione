@@ -7,22 +7,52 @@
   const HISTORICAL_DATA_URL = 'data/storico.geojson';
   const ASSET_BASE = 'images/webgis/historical/';
   const INITIAL_YEAR = 2006;
-  const YEARS = [1790, 2001, 2006];
+  const YEARS = [1790, 1805, 1827, 1847, 2001, 2006];
+  const PARTITION_YEARS = new Set([1805, 1827, 1847]);
+  const PRESENTATION_URL = 'documents/info/presentazione_archivissima_2022.pdf';
 
   const YEAR_META = {
     1790: {
+      root: '1',
+      domain: 'Dominio Estense',
       short: 'Governo Estense',
       label: 'Giurisdizioni estensi',
       subtitle: 'Gerarchia politico-amministrativa, 1790',
       note: 'Sono visibili esclusivamente le geometrie riferite al 1790.'
     },
+    1805: {
+      root: 'napoleonico_1805:governo',
+      domain: 'Dipartimenti, distretti, cantoni e comuni',
+      short: 'Governo napoleonico',
+      label: 'Assetto napoleonico · 1805',
+      subtitle: 'Regno d’Italia · decreto 8 giugno 1805',
+      note: 'La mappa si apre sui cantoni del Panaro e del Reno. Cantoni e distretti ricostruiscono soltanto la porzione coperta dai comuni documentati.'
+    },
+    1827: {
+      root: 'austro_estense_1818_1830:governo',
+      domain: 'Provincia, comunità e sezioni',
+      short: 'Austro-estense · A',
+      label: 'Assetto austro-estense · A',
+      subtitle: '1818–1830 · riferimento 1827 · Monfestino ricostituito',
+      note: 'Ricostruzione indicativa dell’assetto 1818–1830, con riferimento al 1827: Festà, Ospitaletto e Calizzano e Riccò fanno capo a Monfestino.'
+    },
+    1847: {
+      root: 'austro_estense_1847:governo',
+      domain: 'Provincia, comunità e sezioni',
+      short: 'Austro-estense · B',
+      label: 'Assetto austro-estense · B',
+      subtitle: '1847 · comunità e sezioni nei dati di Carlo Roncaglia',
+      note: 'Ricostruzione indicativa basata sull’assetto del 1847: Festà, Ospitaletto e Calizzano e Riccò fanno capo a Vignola.'
+    },
     2001: {
+      root: '24', domain: 'Comuni dell’Unione', modern: true,
       short: 'Nascita dell’Unione',
       label: 'Terre di Castelli · 2001',
       subtitle: 'Assetto amministrativo iniziale, 2001',
       note: 'Sono visibili esclusivamente i confini associati al 2001.'
     },
     2006: {
+      root: '24', domain: 'Comuni dell’Unione', modern: true,
       short: 'Assetto ampliato',
       label: 'Terre di Castelli · 2006',
       subtitle: 'Assetto amministrativo, 2006 · con i confini del 2001',
@@ -55,8 +85,26 @@
     terra: 'icona_torre.png',
     marchesato: 'icona_castello_porta.png',
     giurisdizione: 'icona_torre.png',
+    dipartimento: 'icona_palazzo.png',
+    distretto: 'icona_torre.png',
+    cantone: 'icona_torre.png',
+    comune: 'icona_castello_porta.png',
+    comunità: 'icona_castello_porta.png',
+    sezione: 'icona_torre.png',
     'comune moderno': 'icona_castello_porta.png',
     altro: 'icona_palazzo.png'
+  };
+
+  const AUSTRO_YEARS = new Set([1827, 1847]);
+  const NAP_DEPARTMENTS = {
+    'napoleonico_1805:11': { department: '#91452c', district: '#70351e' },
+    'napoleonico_1805:12': { department: '#236e6c', district: '#15595a' }
+  };
+  const NAP_CANTONS = {
+    'Cantone I Modena': ['#dba044', '#9a5d20'],
+    'Cantone III Sassuolo': ['#ca704c', '#9e4129'],
+    'Cantone II Bazzano': ['#6b9bd3', '#395e97'],
+    'Cantone VII Montetortore': ['#62ad96', '#357b69']
   };
 
   const state = {
@@ -176,7 +224,49 @@
     return state.visibleFeatures.some(candidate => displayParentId(candidate) === id);
   }
 
+  function isNapoleonicBackdrop(feature) {
+    return featureYear(feature) === 1805 && feature.properties.livello === 'dipartimento'
+      && !NAP_DEPARTMENTS[featureId(feature)];
+  }
+
+  function napoleonicStyle(feature) {
+    const { livello, nome, cantone, parent_id } = feature.properties;
+    const style = { pane: 'historicalPane', opacity: 0.94 };
+    if (livello === 'dipartimento') {
+      const palette = NAP_DEPARTMENTS[featureId(feature)];
+      return palette
+        ? { ...style, color: palette.department, weight: 2.4, dashArray: '12 6', fill: false }
+        : { ...style, color: '#7e8284', weight: 1.15, opacity: 0.45, dashArray: '4 6', fill: false };
+    }
+    if (livello === 'distretto') {
+      return { ...style, color: NAP_DEPARTMENTS[parent_id]?.district || '#68524a',
+        weight: 2.6, dashArray: '5 4', fill: false };
+    }
+    const [fillColor, color] = NAP_CANTONS[livello === 'cantone' ? nome : cantone] || ['#cf9668', '#9a5a32'];
+    return { ...style, color, weight: 1.65, fill: true, fillColor, fillOpacity: 0.54 };
+  }
+
+  function partitionStyle(feature) {
+    const { livello, parent_id } = feature.properties;
+    if (featureYear(feature) === 1805) return napoleonicStyle(feature);
+    const overview = livello === 'dipartimento' || livello === 'comunita';
+    const palette = [23, 332, 296, 148, 44, 254];
+    const community = overview ? feature : state.featuresById.get(String(parent_id));
+    const key = community?.properties?.nome;
+    const hue = palette[hueFromId(key || featureId(feature)) % palette.length];
+    return {
+      pane: 'historicalPane',
+      color: `hsl(${hue} 48% ${overview ? 32 : 40}%)`,
+      weight: overview ? 2.4 : 1.65,
+      opacity: 0.94,
+      dashArray: overview ? '7 4' : undefined,
+      fillColor: `hsl(${hue} 57% ${overview ? 72 : 55}%)`,
+      fillOpacity: overview ? 0.08 : 0.32
+    };
+  }
+
   function historicalStyle(feature) {
+    if (PARTITION_YEARS.has(featureYear(feature))) return partitionStyle(feature);
     const id = featureId(feature);
     const parentId = displayParentId(feature);
     const hasChildren = hasVisibleChildren(feature);
@@ -296,6 +386,11 @@
 
   function hoverStyle(feature) {
     const base = historicalStyle(feature);
+    if (isNapoleonicBackdrop(feature)) return base;
+    if (featureYear(feature) === 1805) return {
+      ...base, weight: base.weight + .85, opacity: 1,
+      fillOpacity: base.fill === false ? 0 : 0.67
+    };
     return {
       ...base,
       weight: Math.max(3, Number(base.weight || 2) + 1),
@@ -321,9 +416,12 @@
     const base = historicalStyle(feature);
     layer.setStyle(base);
 
+    const partition = PARTITION_YEARS.has(featureYear(feature));
+    if (partition) layer.bindTooltip(escapeHtml(feature.properties.nome), { sticky: true });
     layer.on('mouseover', event => {
       event.target.setStyle(hoverStyle(feature));
-      event.target.bringToFront();
+      // Nei nuovi assetti i livelli di dettaglio devono restare sopra i contenitori.
+      if (!partition) event.target.bringToFront();
     });
     layer.on('mouseout', event => {
       event.target.setStyle(historicalStyle(feature));
@@ -335,7 +433,10 @@
   }
 
   function fitVisibleLayers({ animate = true } = {}) {
-    const layers = Array.from(state.layersById.values());
+    const local = state.currentYear === 1805
+      ? state.visibleFeatures.filter(f => f.properties.livello === 'cantone' || f.properties.livello === 'comune')
+        .map(f => state.layersById.get(featureId(f))).filter(Boolean) : [];
+    const layers = local.length ? local : Array.from(state.layersById.values());
     if (!layers.length) return;
     const bounds = L.featureGroup(layers).getBounds();
     if (!bounds.isValid()) return;
@@ -348,13 +449,23 @@
     });
   }
 
+  function napoleonicMapStack(features) {
+    const derived = new Set(features.filter(f => f.properties.livello === 'cantone'
+      && geometryHasCoordinates(f.geometry)).map(featureId));
+    const order = f => isNapoleonicBackdrop(f) ? 0 : f.properties.livello === 'dipartimento' ? 1
+      : f.properties.livello === 'distretto' ? 3 : 2;
+    return features
+      .filter(f => f.properties.livello !== 'comune' || !derived.has(displayParentId(f)))
+      .sort((a, b) => order(a) - order(b));
+  }
+
   function renderMapLayers({ fit = true } = {}) {
     clearHistoricalLayers();
     state.visibleFeatures = visibleForYear(state.currentYear);
 
-    const ordered = [...state.visibleFeatures].sort(
-      (a, b) => geometryArea(b.geometry) - geometryArea(a.geometry)
-    );
+    const detailRank = f => ['comune', 'sezione'].includes(f.properties?.livello) ? 1 : 0;
+    const ordered = state.currentYear === 1805 ? napoleonicMapStack(state.visibleFeatures)
+      : [...state.visibleFeatures].sort((a, b) => detailRank(a) - detailRank(b) || geometryArea(b.geometry) - geometryArea(a.geometry));
 
     ordered.forEach(feature => {
       if (!geometryHasCoordinates(feature?.geometry)) return;
@@ -378,13 +489,16 @@
   function updateMapStatus() {
     if (!mapStatus) return;
     const y = state.currentYear;
-    const count = state.visibleFeatures.filter(feature => geometryHasCoordinates(feature.geometry)).length;
-    const legend = y === 2006
+    const count = state.layersById.size;
+    const legend = y === 1805
+      ? [['canton', 'Cantoni'], ['district', 'Distretti'], ['department', 'Panaro e Reno'], ['backdrop', 'Altri dip.']].map(([key, name]) =>
+        `<span class="historical-map-status__key"><i class="historical-map-status__swatch is-nap-${key}" aria-hidden="true"></i>${name}</span>`).join('')
+      : y === 2006
       ? '<span class="historical-map-status__swatch is-2001"></span>2001 <span class="historical-map-status__swatch is-2006"></span>2006'
       : `<span class="historical-map-status__swatch is-${y}"></span>${y}`;
     mapStatus.innerHTML = `
       <strong>${escapeHtml(YEAR_META[y].label)}</strong>
-      <span>${count} geometrie</span>
+      ${y === 1805 ? '' : `<span>${count} geometrie${PARTITION_YEARS.has(y) ? ' ricostruite' : ''}</span>`}
       <span class="historical-map-status__legend">${legend}</span>
     `;
   }
@@ -401,10 +515,11 @@
 
   function selectYear(year, { explicit = false, fit = true } = {}) {
     if (!YEARS.includes(Number(year))) return;
+    if (state.currentYear !== Number(year)) closeFeatureModal();
     state.currentYear = Number(year);
     if (explicit) state.explicitSelection = true;
     updateTimeline();
-    renderMapLayers({ fit });
+    renderMapLayers({ fit: fit && state.viewMode === 'map' });
     updateMapStatus();
     if (state.viewMode === 'infographic') renderInfographic();
   }
@@ -464,20 +579,38 @@
   }
 
   function sourceBlock(feature) {
-    const source = String(feature?.properties?.source || '').trim();
+    const props = feature.properties || {};
+    const source = String(props.source || '').trim();
     if (!source) return '';
     return `
       <div class="historical-story__source">
         <strong>Fonti</strong>
         <p>${escapeHtml(source)}</p>
+        ${Number.isInteger(props.pagina_fonte) ? `<a href="${PRESENTATION_URL}#page=${props.pagina_fonte}" target="_blank" rel="noopener">Apri la presentazione Archivissima</a>` : ''}
       </div>
     `;
+  }
+
+  function partitionDetails(props) {
+    if (!PARTITION_YEARS.has(Number(props.anno))) return '';
+    const format = n => new Intl.NumberFormat('it-IT').format(n);
+    const text = [
+      Number.isFinite(props.popolazione_1847) ? `Popolazione attestata nel 1847: ${format(props.popolazione_1847)} ab.` : '',
+      Number.isFinite(props.popolazione_1847_sezioni) ? `Somma delle sezioni rappresentate, su dati del 1847: ${format(props.popolazione_1847_sezioni)} ab.` : '',
+      props.affidabilita ? `Affidabilità della ricostruzione: ${props.affidabilita}.` : '',
+      props.comuni_attuali ? `Comuni attuali di riferimento: ${props.comuni_attuali}.` : '',
+      props.note || '',
+      props.metodo ? `Metodo cartografico: ${props.metodo}.` : ''
+    ].filter(Boolean);
+    return text.map(line => `<p class="historical-partition-detail">${escapeHtml(line)}</p>`).join('');
   }
 
   function featureDetailsHtml(feature) {
     const props = feature.properties || {};
     const ancestors = getAncestors(feature);
     const lineage = [...ancestors].reverse().concat(feature);
+    const cantonMunicipalities = featureYear(feature) === 1805 && props.livello === 'cantone'
+      ? childrenOf(featureId(feature), state.visibleFeatures) : [];
     return `
       <nav class="historical-lineage" aria-label="Gerarchia territoriale">
         ${lineage.map((item, index) => `
@@ -495,8 +628,15 @@
           </div>
         </header>
         <p>${escapeHtml(historyText(feature))}</p>
+        ${partitionDetails(props)}
         ${sourceBlock(feature)}
       </section>
+
+      ${cantonMunicipalities.length ? `
+        <section class="historical-ancestors">
+          <div class="historical-ancestors__heading"><h3>Comuni documentati del cantone</h3></div>
+          ${renderNestedList(cantonMunicipalities, state.visibleFeatures)}
+        </section>` : ''}
 
       <section class="historical-ancestors">
         <div class="historical-ancestors__heading">
@@ -508,10 +648,10 @@
             <header>
               <img src="${iconForFeature(ancestor)}" alt="" />
               <div>
-                <span>${index === 0 ? 'Giurisdizione genitrice' : `Livello superiore ${index + 1}`}</span>
+                <span>${index === 0 ? 'Livello superiore diretto' : `Livello superiore ${index + 1}`}</span>
                 <h4>${escapeHtml(ancestor.properties?.nome || '')}</h4>
               </div>
-              <button type="button" data-focus-historical="${escapeHtml(featureId(ancestor))}" title="Mostra in mappa">
+              <button type="button" data-focus-historical="${escapeHtml(featureId(ancestor))}" title="Mostra il territorio documentato">
                 <i class="bi bi-geo-alt"></i>
               </button>
             </header>
@@ -542,6 +682,10 @@
   }
 
   function miniMapFeatures(feature) {
+    if (featureYear(feature) === 1805 && feature.properties.livello !== 'comune') {
+      return napoleonicMapStack([feature, ...descendantFeatures(feature)])
+        .filter(item => geometryHasCoordinates(item.geometry));
+    }
     if (geometryHasCoordinates(feature?.geometry)) return [feature];
     return descendantFeatures(feature).filter(item => geometryHasCoordinates(item.geometry));
   }
@@ -584,6 +728,7 @@
     const layer = L.geoJSON({ type: 'FeatureCollection', features }, {
       interactive: false,
       style: candidate => {
+        if (featureYear(candidate) === 1805) return napoleonicStyle(candidate);
         const direct = featureId(candidate) === selectedId;
         return {
           color: direct ? '#762d1b' : '#8e4c32',
@@ -697,15 +842,20 @@
     const key = String(id);
     const feature = state.featuresById.get(key);
     if (!feature) return;
+    const period = state.currentYear;
     const layers = focusLayersForFeature(feature);
 
     closeFeatureModal();
     document.querySelector('.historical-map-shell')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     window.setTimeout(() => {
+      if (state.currentYear !== period || state.viewMode !== 'map') return;
       map.invalidateSize();
       if (layers.length) {
-        const bounds = L.featureGroup(layers).getBounds();
+        // I comuni del 1805 restano consultabili anche quando la mappa mostra
+        // solo il loro cantone. Inquadra il singolo comune senza aggiungere altri riempimenti.
+        const municipality = period === 1805 && feature.properties.livello === 'comune';
+        const bounds = municipality ? L.geoJSON(feature).getBounds() : L.featureGroup(layers).getBounds();
         if (bounds?.isValid()) {
           map.flyToBounds(bounds, {
             padding: [55, 55],
@@ -714,11 +864,19 @@
           });
         }
         layers.forEach(layer => layer.eachLayer(path => {
-          path.setStyle({ weight: 5, opacity: 1, fillOpacity: 0.56, color: '#8f341f' });
-          path.bringToFront();
+          if (period === 1805) {
+            // Mantieni il tratteggio, i colori e l'ordine semantico dei layer.
+            const entry = [...state.layersById.entries()].find(([, value]) => value === layer);
+            const layerFeature = state.featuresById.get(entry?.[0]);
+            if (layerFeature) path.setStyle(hoverStyle(layerFeature));
+          } else {
+            path.setStyle({ weight: 5, opacity: 1, fillOpacity: 0.56, color: '#8f341f' });
+            path.bringToFront();
+          }
         }));
       }
       window.setTimeout(() => {
+        if (state.currentYear !== period || state.viewMode !== 'map') return;
         layers.forEach(layer => {
           const layerFeature = state.featuresById.get(
             Array.from(state.layersById.entries()).find(([, value]) => value === layer)?.[0] || key
@@ -779,8 +937,48 @@
   }
 
   function infographicTitle(year, root) {
-    if (year === 1790) return root?.properties?.nome || 'Governo Estense';
-    return root?.properties?.nome || 'Unione dei Comuni Terre di Castelli';
+    return root?.properties?.nome || YEAR_META[year].label;
+  }
+
+  function renderAustroHierarchy(provinces, features) {
+    const current = state.featuresById.get(String(state.selectedFeatureId || ''));
+    const activePath = new Set(current ? [current, ...getAncestors(current)].map(featureId) : []);
+    return provinces.map(province => {
+      const communities = childrenOf(featureId(province), features);
+      return `
+        <section class="hierarchy-province" aria-label="${escapeHtml(province.properties.nome)}">
+          <div class="hierarchy-root-wrap">
+            ${renderEntityButton(province, 'hierarchy-root')}
+            <div class="hierarchy-domain">Comunità della provincia</div>
+          </div>
+          <div class="hierarchy-communities">
+            ${communities.map(community => {
+              const sections = childrenOf(featureId(community), features);
+              return `
+                <details class="hierarchy-community"${activePath.has(featureId(community)) ? ' open' : ''}>
+                  <summary>
+                    <img src="${iconForFeature(community)}" alt="" />
+                    <span><strong>${escapeHtml(community.properties.nome)}</strong>
+                      <small>${sections.length} ${sections.length === 1 ? 'sezione' : 'sezioni'}</small></span>
+                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                  </summary>
+                  <div class="hierarchy-community__body">
+                    <button type="button" class="hierarchy-community__inspect" data-focus-historical="${escapeHtml(featureId(community))}">
+                      <i class="bi bi-geo-alt" aria-hidden="true"></i> Territorio e scheda della comunità
+                    </button>
+                    <ul class="hierarchy-nested">
+                      ${sections.map(section => `
+                        <li>
+                          ${renderEntityButton(section, 'hierarchy-list-card')}
+                          ${section.properties.comuni_attuali ? `<small class="hierarchy-community__today">Comuni attuali: ${escapeHtml(section.properties.comuni_attuali)}</small>` : ''}
+                        </li>`).join('')}
+                    </ul>
+                  </div>
+                </details>`;
+            }).join('')}
+          </div>
+        </section>`;
+    }).join('');
   }
 
   function renderInfographic() {
@@ -796,7 +994,9 @@
       const parentId = displayParentId(feature);
       return !parentId || !visibleIds.has(parentId);
     });
-    const root = roots.find(feature => featureId(feature) === (state.currentYear === 1790 ? '1' : '24')) || roots[0];
+    const year = state.currentYear;
+    const meta = YEAR_META[year];
+    const root = roots.find(feature => featureId(feature) === meta.root) || roots[0];
     if (!root) {
       infographic.hidden = true;
       return;
@@ -808,12 +1008,14 @@
       return name !== 'altro' && type !== 'altro';
     });
     const parentBranches = firstLevel.filter(feature => childrenOf(featureId(feature), featureSet).length > 0);
-    const year = state.currentYear;
-    const modern = year !== 1790;
+    const provinces = AUSTRO_YEARS.has(year) ? firstLevel.filter(f => f.properties.livello === 'provincia') : [];
+    const modern = meta.modern;
+    const crest = modern ? 'icona_castello_porta.png'
+      : year === 1805 ? 'icona_corona.png' : 'stemma_estense.png';
 
     infographic.innerHTML = `
       <div class="historical-infographic__paper ${modern ? 'is-modern' : 'is-estense'}">
-        <img class="historical-decoration historical-decoration--crest" src="${ASSET_BASE}${modern ? 'icona_castello_porta.png' : 'stemma_estense.png'}" alt="" />
+        <img class="historical-decoration historical-decoration--crest" src="${ASSET_BASE}${crest}" alt="" />
         <img class="historical-decoration historical-decoration--putto" src="${ASSET_BASE}putto_cartografo.png" alt="" />
         <img class="historical-decoration historical-decoration--city" src="${ASSET_BASE}paesaggio_citta.png" alt="" />
         <img class="historical-decoration historical-decoration--mountains" src="${ASSET_BASE}paesaggio_monti.png" alt="" />
@@ -826,9 +1028,10 @@
 
         <div class="historical-infographic__layout">
           <div class="historical-hierarchy-canvas">
+            ${provinces.length ? renderAustroHierarchy(provinces, featureSet) : `
             <div class="hierarchy-root-wrap">
               ${renderEntityButton(root, 'hierarchy-root')}
-              <div class="hierarchy-domain">${modern ? 'Comuni dell’Unione' : 'Dominio Estense'}</div>
+              <div class="hierarchy-domain">${escapeHtml(meta.domain)}</div>
             </div>
 
             <div class="hierarchy-first-level" style="--entity-count:${Math.max(1, firstLevel.length)}">
@@ -854,11 +1057,11 @@
                   `;
                 }).join('')}
               </div>
-            ` : ''}
+            ` : ''}`}
 
             <footer class="historical-infographic__footer">
               <span></span>
-              <p>Seleziona un’entità per visualizzare territorio e scheda.</p>
+              <p>${provinces.length ? 'Apri una comunità per consultarne le sezioni e i comuni attuali di riferimento.' : 'Seleziona un’entità per visualizzare territorio e scheda.'}</p>
               <span></span>
             </footer>
           </div>
@@ -885,7 +1088,7 @@
     infographic.hidden = state.viewMode !== 'infographic';
 
     const current = state.featuresById.get(String(state.selectedFeatureId || ''));
-    const selected = current && featureSet.some(feature => featureId(feature) === featureId(current)) ? current : root;
+    const selected = current && featureSet.some(feature => featureId(feature) === featureId(current)) ? current : (provinces[0] || root);
     state.selectedFeatureId = featureId(selected);
     window.setTimeout(() => selectInfographicFeature(state.selectedFeatureId), 0);
   }
