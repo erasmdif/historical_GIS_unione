@@ -41,21 +41,22 @@
   }
   $('#print-page')?.addEventListener('click',()=>window.print());
 
-  // Le serie sono esclusivamente trascrizioni dei valori assoluti della presentazione,
-  // diapositive 17 e 19; non sono previsioni né dati demografici aggiornati.
+  // Valori assoluti trascritti dalla diapositiva 17 di Archivissima 2022.
   const pop1951_1981 = [
     ['Castelnuovo R.',5326,8633],['Spilamberto',8042,10307],
     ['Savignano s/P',5468,7461],['Vignola',11374,19668],
     ['Castelvetro',9409,7497],['Guiglia',4998,3031],
     ['Marano s/P',4596,3306],['Zocca',7177,4206]
   ];
-  const pop2020 = [
-    ['Castelnuovo Rangone',15081],['Castelvetro di Modena',11284],
-    ['Guiglia',4003],['Marano sul Panaro',5297],
-    ['Savignano sul Panaro',9289],['Spilamberto',12845],
-    ['Vignola',25726],['Zocca',4567]
+  // ISTAT POSAS: residenti stimati al 1° gennaio 2026, provincia 036, righe età 999.
+  const pop2026 = [
+    ['Castelnuovo Rangone',15116],['Castelvetro di Modena',10960],
+    ['Guiglia',4356],['Marano sul Panaro',5319],
+    ['Savignano sul Panaro',9591],['Spilamberto',12968],
+    ['Vignola',26310],['Zocca',4846]
   ];
-  const number = value => value.toLocaleString('it-IT');
+  const formatter = new Intl.NumberFormat('it-IT', {useGrouping:'always'});
+  const number = value => formatter.format(value);
   const pop = $('#pop-chart');
   if(pop){const max = Math.max(...pop1951_1981.flatMap(x=>x.slice(1)));
     for (const [name,a,b] of pop1951_1981) {
@@ -69,8 +70,8 @@
     }
   }
   const union=$('#union-chart');
-  if(union){const max=Math.max(...pop2020.map(x=>x[1]));
-    for(const [name,n] of pop2020){const row=document.createElement('div');row.className='union-town';
+  if(union){const max=Math.max(...pop2026.map(x=>x[1]));
+    for(const [name,n] of pop2026){const row=document.createElement('div');row.className='union-town';
       const labels=document.createElement('div');labels.className='union-town__line';
       const nameTag=document.createElement('strong');nameTag.textContent=name;const valueTag=document.createElement('span');valueTag.textContent=number(n);
       labels.append(nameTag,valueTag);

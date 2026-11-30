@@ -936,6 +936,34 @@ body.webgis-page #dashboard{
   font-size: .72rem;
   line-height: 1.45;
 }
+.historical-story__facts,
+.historical-story__references{
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 1.25em;
+  color: var(--hist-ink-soft);
+  font: .78rem/1.45 system-ui, sans-serif;
+}
+.historical-story__source a{
+  color: var(--hist-rust-dark);
+  font: .76rem/1.4 system-ui, sans-serif;
+  text-underline-offset: 2px;
+}
+.historical-story__cartography{
+  width: 100%;
+  margin-top: 12px;
+  padding: 7px 9px;
+  border: 1px solid rgba(125,92,58,.25);
+  border-radius: 6px;
+  background: rgba(125,92,58,.05);
+  color: var(--hist-ink-soft);
+  font: .72rem/1.45 system-ui, sans-serif;
+}
+.historical-story__cartography summary{ cursor: pointer; font-weight: 650; }
+.historical-story__cartography dl{ margin: 8px 0 1px; }
+.historical-story__cartography dt{ margin-top: 5px; font-weight: 650; }
+.historical-story__cartography dd{ margin: 0 0 2px; overflow-wrap: anywhere; }
 .historical-ancestors{ margin-top: 19px; }
 .historical-ancestors__heading{ margin-bottom: 10px; }
 .historical-ancestors__heading span{

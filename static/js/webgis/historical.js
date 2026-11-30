@@ -6,8 +6,9 @@
 
   const HISTORICAL_DATA_URL = 'data/storico.geojson';
   const ASSET_BASE = 'images/webgis/historical/';
-  const INITIAL_YEAR = 2006;
-  const YEARS = [1790, 1805, 1827, 1847, 2001, 2006];
+  const INITIAL_YEAR = 2008;
+  const historicalLink = new URLSearchParams(window.location.search);
+  const YEARS = [1790, 1805, 1827, 1847, 2001, 2008];
   const PARTITION_YEARS = new Set([1805, 1827, 1847]);
   const PRESENTATION_URL = 'documents/info/presentazione_archivissima_2022.pdf';
 
@@ -51,12 +52,12 @@
       subtitle: 'Assetto amministrativo iniziale, 2001',
       note: 'Sono visibili esclusivamente i confini associati al 2001.'
     },
-    2006: {
+    2008: {
       root: '24', domain: 'Comuni dell’Unione', modern: true,
       short: 'Assetto ampliato',
-      label: 'Terre di Castelli · 2006',
-      subtitle: 'Assetto amministrativo, 2006 · con i confini del 2001',
-      note: 'Il 2006 mantiene in mappa anche i comuni già associati al 2001.'
+      label: 'Terre di Castelli · 2008',
+      subtitle: 'Assetto amministrativo, 2008 · con i confini del 2001',
+      note: 'Il 2008 mantiene in mappa anche i comuni già associati al 2001.'
     }
   };
 
@@ -175,7 +176,7 @@
     const all = state.data?.features || [];
     return all.filter(feature => {
       const y = featureYear(feature);
-      return year === 2006 ? (y === 2001 || y === 2006) : y === year;
+      return year === 2008 ? (y === 2001 || y === 2008) : y === year;
     });
   }
 
@@ -271,7 +272,7 @@
     const parentId = displayParentId(feature);
     const hasChildren = hasVisibleChildren(feature);
 
-    if (featureYear(feature) === 2001 || featureYear(feature) === 2006) {
+    if (featureYear(feature) === 2001 || featureYear(feature) === 2008) {
       if (id === '24') {
         return {
           pane: 'historicalPane',
@@ -283,7 +284,7 @@
           fillOpacity: 0.09
         };
       }
-      if (featureYear(feature) === 2006) {
+      if (featureYear(feature) === 2008) {
         return {
           pane: 'historicalPane',
           color: '#456f67',
@@ -493,8 +494,8 @@
     const legend = y === 1805
       ? [['canton', 'Cantoni'], ['district', 'Distretti'], ['department', 'Panaro e Reno'], ['backdrop', 'Altri dip.']].map(([key, name]) =>
         `<span class="historical-map-status__key"><i class="historical-map-status__swatch is-nap-${key}" aria-hidden="true"></i>${name}</span>`).join('')
-      : y === 2006
-      ? '<span class="historical-map-status__swatch is-2001"></span>2001 <span class="historical-map-status__swatch is-2006"></span>2006'
+      : y === 2008
+      ? '<span class="historical-map-status__swatch is-2001"></span>2001 <span class="historical-map-status__swatch is-2008"></span>2008'
       : `<span class="historical-map-status__swatch is-${y}"></span>${y}`;
     mapStatus.innerHTML = `
       <strong>${escapeHtml(YEAR_META[y].label)}</strong>
@@ -573,36 +574,50 @@
     return result;
   }
 
-  function historyText(feature) {
+  function historyParagraph(feature) {
     const text = String(feature?.properties?.storia || '').trim();
-    return text || 'Scheda storica non ancora compilata.';
+    return text ? `<p class="historical-story__text">${escapeHtml(text)}</p>` : '';
   }
 
   function sourceBlock(feature) {
     const props = feature.properties || {};
     const source = String(props.source || '').trim();
-    if (!source) return '';
+    const localPage = Number.isInteger(props.pagina_fonte) && props.pagina_fonte > 0;
+    const references = Array.isArray(props.fonti_storiche)
+      ? props.fonti_storiche.filter(item => item?.label && /^https?:\/\//i.test(item.url || '')) : [];
+    const technical = PARTITION_YEARS.has(featureYear(feature)) ? [
+      props.copertura_geometria ? ['Copertura', props.copertura_geometria] : null,
+      props.metodo ? ['Metodo', props.metodo] : null,
+      props.affidabilita ? ['Affidabilità', props.affidabilita === 'parziale' ? 'Copertura parziale' : props.affidabilita] : null,
+      props.note ? ['Note sui confini', props.note] : null
+    ].filter(Boolean) : [];
+    if (!source && !localPage && !references.length && !technical.length) return '';
     return `
       <div class="historical-story__source">
         <strong>Fonti</strong>
-        <p>${escapeHtml(source)}</p>
-        ${Number.isInteger(props.pagina_fonte) ? `<a href="${PRESENTATION_URL}#page=${props.pagina_fonte}" target="_blank" rel="noopener">Apri la presentazione Archivissima</a>` : ''}
+        ${source ? `<p>${escapeHtml(source)}</p>` : ''}
+        ${localPage ? `<a href="${PRESENTATION_URL}#page=${props.pagina_fonte}" target="_blank" rel="noopener">Presentazione Archivissima · diapositiva ${props.pagina_fonte}</a>` : ''}
+        ${references.length ? `<ul class="historical-story__references">${references.map(item =>
+          `<li><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.label)}</a></li>`
+        ).join('')}</ul>` : ''}
+        ${technical.length ? `<details class="historical-story__cartography">
+          <summary>Note cartografiche</summary>
+          <dl>${technical.map(([label, value]) => `<dt>${label}</dt><dd>${escapeHtml(value)}</dd>`).join('')}</dl>
+        </details>` : ''}
       </div>
     `;
   }
 
-  function partitionDetails(props) {
-    if (!PARTITION_YEARS.has(Number(props.anno))) return '';
-    const format = n => new Intl.NumberFormat('it-IT').format(n);
+  function historicalFacts(props) {
+    const year = Number(props.anno);
+    if (!PARTITION_YEARS.has(year)) return '';
+    const format = n => new Intl.NumberFormat('it-IT', { minimumGroupingDigits: 1 }).format(n);
     const text = [
-      Number.isFinite(props.popolazione_1847) ? `Popolazione attestata nel 1847: ${format(props.popolazione_1847)} ab.` : '',
+      year === 1827 && Number.isFinite(props.popolazione_1847) ? `Per confronto, popolazione della sezione nel 1847: ${format(props.popolazione_1847)} ab.` : '',
       Number.isFinite(props.popolazione_1847_sezioni) ? `Somma delle sezioni rappresentate, su dati del 1847: ${format(props.popolazione_1847_sezioni)} ab.` : '',
-      props.affidabilita ? `Affidabilità della ricostruzione: ${props.affidabilita}.` : '',
-      props.comuni_attuali ? `Comuni attuali di riferimento: ${props.comuni_attuali}.` : '',
-      props.note || '',
-      props.metodo ? `Metodo cartografico: ${props.metodo}.` : ''
+      props.comuni_attuali ? `Comuni attuali di riferimento: ${props.comuni_attuali}.` : ''
     ].filter(Boolean);
-    return text.map(line => `<p class="historical-partition-detail">${escapeHtml(line)}</p>`).join('');
+    return text.length ? `<ul class="historical-story__facts">${text.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul>` : '';
   }
 
   function featureDetailsHtml(feature) {
@@ -627,8 +642,8 @@
             <h3>${escapeHtml(props.nome || '')}</h3>
           </div>
         </header>
-        <p>${escapeHtml(historyText(feature))}</p>
-        ${partitionDetails(props)}
+        ${historyParagraph(feature)}
+        ${historicalFacts(props)}
         ${sourceBlock(feature)}
       </section>
 
@@ -655,7 +670,7 @@
                 <i class="bi bi-geo-alt"></i>
               </button>
             </header>
-            <p>${escapeHtml(historyText(ancestor))}</p>
+            ${historyParagraph(ancestor)}
             ${sourceBlock(ancestor)}
           </article>
         `).join('') : '<p class="historical-empty">Questa entità non ha giurisdizioni superiori nel dataset.</p>'}
@@ -1148,8 +1163,9 @@
       }
       state.data = data;
       data.features.forEach(feature => state.featuresById.set(featureId(feature), feature));
-      selectYear(INITIAL_YEAR, { explicit: false, fit: true });
-      setViewMode('map');
+      const requestedYear = Number(historicalLink.get('historicalYear'));
+      selectYear(YEARS.includes(requestedYear) ? requestedYear : INITIAL_YEAR, { explicit: false, fit: true });
+      setViewMode(historicalLink.get('historicalView') === 'infographic' ? 'infographic' : 'map');
     } catch (error) {
       console.error('Errore caricamento storico.geojson', error);
       if (mapStatus) {
