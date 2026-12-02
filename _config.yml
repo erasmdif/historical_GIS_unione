@@ -1,0 +1,3 @@
+# Keep local originals available for development, but not in the Pages artifact.
+exclude:
+  - images/maps/full_width

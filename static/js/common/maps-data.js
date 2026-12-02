@@ -34,12 +34,12 @@
   function slugFromArchive(key){ return slugify(normalizeArchiveKey(key)); }
   function labelFromArchive(key){ return normalizeArchiveKey(key).replace(/_/g, ' ').replace(/\b\w/g, m => m.toUpperCase()); }
   function sigla(rec){ return (rec.sigla || rec.code || rec.fid || '').toString().trim(); }
-  function resolveImage(rel){ if(!rel) return ''; const p = rel.startsWith('/') ? rel.slice(1) : rel; return p.startsWith('images/') ? p : ('images/' + p); }
+  function resolveImage(rel){ if(!rel) return ''; if (/^https?:\/\//i.test(rel)) return rel; const p = rel.startsWith('/') ? rel.slice(1) : rel; return p.startsWith('images/') ? p : ('images/' + p); }
   function previewFromSigla(s){ return s ? `images/maps/preview/${s}.webp` : ''; }
   function fullFromSigla(s){ return s ? `images/maps/full_width/${s}.jpg` : ''; }
   function geoFromSigla(s){ return s ? `images/maps/georeferenced/${s}.tif` : ''; }
   function resolvePreviewPath(rec){ return rec.preview ? resolveImage(rec.preview) : previewFromSigla(sigla(rec)); }
-  function resolveFullImagePath(rec){ return rec.allegato ? resolveImage(rec.allegato) : fullFromSigla(sigla(rec)); }
+  function resolveFullImagePath(rec){ const local = rec.allegato ? resolveImage(rec.allegato) : fullFromSigla(sigla(rec)); return window.FullWidthResources ? window.FullWidthResources.primary(local) : local; }
   function resolveGeoUrl(rec){ return truthy(rec.georeferenced) ? (rec.georeferenced_map ? resolveImage(rec.georeferenced_map) : geoFromSigla(sigla(rec))) : ''; }
   function hasGeo(rec){ return truthy(rec.georeferenced); }
   function hasTagged(rec){ return truthy(rec.tagged) || !!String(rec.json || '').trim(); }

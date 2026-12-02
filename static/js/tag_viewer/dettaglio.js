@@ -55,8 +55,10 @@ function finiteCoord(value){
 
 function imgUrl(relativePath){
   if(!relativePath) return '';
+  if(/^https?:\/\//i.test(relativePath)) return window.FullWidthResources?.primary(relativePath) || relativePath;
   const clean = relativePath.startsWith('/') ? relativePath.slice(1) : relativePath;
-  return clean.startsWith('images/') ? clean : `images/${clean}`;
+  const local = clean.startsWith('images/') ? clean : `images/${clean}`;
+  return window.FullWidthResources?.primary(local) || local;
 }
 
 function fullFromSigla(sigla){
@@ -1011,7 +1013,7 @@ function populateMapInformation(mapRecord){
   });
 
   document.getElementById('btn-open-file')?.addEventListener('click', () => {
-    const url = imgUrl(mapRecord.path);
+    const url = imgEl.currentSrc || imgEl.src || imgUrl(mapRecord.path);
     if(url) window.open(url, '_blank');
   });
 
@@ -1030,21 +1032,8 @@ function populateMapInformation(mapRecord){
   const imageUrl = imgUrl(mapRecord.path);
   setImageLoadingState('loading', 'Apertura dell’immagine ad alta risoluzione…');
 
-  const imageLoaded = new Promise((resolve, reject) => {
-    imgEl.addEventListener('load', resolve, {once: true});
-    imgEl.addEventListener(
-      'error',
-      () => reject(new Error(`Impossibile caricare immagine: ${imageUrl}`)),
-      {once: true}
-    );
-  });
-  imgEl.src = imageUrl;
   try{
-    if(imgEl.decode){
-      await imgEl.decode();
-    }else{
-      await imageLoaded;
-    }
+    await window.FullWidthResources.load(imgEl, imageUrl);
   }catch(error){
     // decode() può fallire in alcuni browser anche quando il normale evento load
     // arriva correttamente: verifichiamo prima di mostrare un errore definitivo.

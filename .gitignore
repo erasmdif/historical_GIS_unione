@@ -27,3 +27,6 @@ Thumbs.db
 
 # GeoTIFF troppo grande per GitHub
 /images/maps/georeferenced/SP_MAPPA-1.tif
+
+# Originali full-width pubblicati nella repository terre_unione_fullw
+/images/maps/full_width/
