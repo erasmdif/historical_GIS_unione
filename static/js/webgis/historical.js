@@ -724,6 +724,9 @@
       keyboard: false,
       minZoom: 6
     });
+    // Styles from the main map must have a matching pane on this map too.
+    state.miniMap.createPane('historicalPane');
+    state.miniMap.getPane('historicalPane').style.zIndex = '410';
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
@@ -756,6 +759,7 @@
     }).addTo(state.miniLayerGroup);
     const bounds = layer.getBounds();
     window.setTimeout(() => {
+      if (state.miniMap !== miniMap || !miniMap.getContainer().isConnected) return;
       miniMap.invalidateSize();
       if (bounds.isValid()) miniMap.fitBounds(bounds, { padding: [22, 22], maxZoom: 12, animate: false });
     }, 30);

@@ -1,0 +1,17 @@
+{
+  "source": "Presentazione Archivissima 2022, diapositive 2–5; L. Ricci, Corografia (1806), dati riferiti al 1788.",
+  "groups": [
+    {"name":"Vignola","id":13,"total":1812,"page":3,"children":[["Terra di Vignola con Zinzano",1812,305]],"note":"Il totale è attribuito alla sola comunità elencata dalla fonte."},
+    {"name":"Savignano","id":8,"total":3021,"page":3,"children":[["Savignano",1044,306],["Montecorone",678,320],["Monteombraro",776,319],["Monteorsello",523,321]]},
+    {"name":"Monfestino","id":6,"total":5756,"page":3,"children":[["Festà con parte della villa di Coscogno",565,309],["Fogliano e S. Stefano",216,null],["Granarolo con Monfestino e parte di Selva",747,null],["Ligorzano con parte della villa di Valle",869,null],["Montebonello con parte della villa di Selva",485,null],["Ospitaletto",488,310],["Pazzano con parti di Selva e Valle",290,null],["Riccò o Ferneta",449,316],["Rocca S. Maria con Montagnana",530,null],["San Dalmazio e parte di Coscogno",448,null],["S. Venanzio",453,null],["Sassomereo con parte di Selva",216,null]],"note":"Le componenti indicate come somme nella fonte sono sommate nella singola riga; non vengono ridistribuite per far coincidere il totale."},
+    {"name":"Campiglio","id":9,"total":1111,"page":4,"children":[["Campiglio",463,307],["Denzano",217,311],["Rosola",274,333],["Villabianca",157,312]]},
+    {"name":"Castelvetro","id":11,"total":3405,"page":4,"children":[["Terra di Castelvetro con Aggiunta di Levizzano",1620,314],["Parte di Solignano",590,315],["Levizzano",1195,313]],"note":"I 590 abitanti della parte di Solignano sono indicati fra parentesi nella diapositiva e mostrati separatamente; Livizzano (1847) è usato esclusivamente per localizzare Levizzano, non come suo confine settecentesco."},
+    {"name":"Spilamberto","id":12,"total":3494,"page":4,"children":[["Terra di Spilamberto con Gorzano e San Vito",2727,301],["Torre della Maina o Gajano o Torre S. Pietro",767,null]]},
+    {"name":"Castelnuovo","id":10,"total":1274,"page":4,"children":[["Terra di Castelnuovo",1274,303]],"note":"Il totale è attribuito alla sola Terra elencata dalla fonte."},
+    {"name":"Guiglia","id":18,"total":3990,"page":5,"children":[["Guiglia",591,317],["Marano",829,308],["Roccamalatina",546,323],["Castellino delle Formiche",244,326],["Ciano",400,318],["Pieve di Trebbio",235,322],["Rocchetta con villa Aggiunta di Marano",244,329],["Samone con villa Gainazzo",526,324],["Missano",375,327]]},
+    {"name":"Montetortore","id":7,"total":2280,"page":2,"children":[["Montetortore",797,335],["Montalbano con villa di Zocca",757,325],["Montalto e Semelano con villa Bertocchi",691,334]]},
+    {"name":"Montequestiolo","id":5,"total":194,"page":5,"children":[["Montequestiolo",194,341]],"note":"La fonte fornisce soltanto il totale della contea, senza un prospetto interno: qui il valore è riferito all’intera unità."},
+    {"name":"Montese","id":19,"total":2276,"page":5,"children":[["Monteforte con ville Iola e parte Maserno",825,336],["Montese",546,330],["Riva con ville Castelluccio e parte Maserno",550,337],["Salto",385,332]]},
+    {"name":"Ranocchio","id":20,"total":810,"page":5,"children":[["Ranocchio",315,340],["S. Martino",195,331],["Casellano",105,null],["Montespecchio",158,339]],"note":"Feudo dei Malaspina Della Rosa. I valori sono mantenuti come nella fonte."}
+  ]
+}
