@@ -456,6 +456,7 @@ function buildMiniMap(elId, tags, matches, allFeatures, onSelect){
   const renderer = window.L.canvas({padding: .5});
   const presentGroup = window.L.featureGroup();
   const presentFids = new Set();
+  const placeMarkers = [];
 
   matches.forEach((feature, index) => {
     const latLng = featureLatLng(feature);
@@ -473,6 +474,7 @@ function buildMiniMap(elId, tags, matches, allFeatures, onSelect){
       fillOpacity: .9
     });
     marker.on('click', () => onSelect?.(tags[index], true));
+    placeMarkers.push({marker, fid: normId(fid ?? tags[index]?.valore)});
     presentGroup.addLayer(marker);
   });
 
@@ -500,7 +502,22 @@ function buildMiniMap(elId, tags, matches, allFeatures, onSelect){
     }).addTo(othersGroup);
   });
 
-  return {map, presentGroup, othersGroup};
+  function setSelectedPlace(value){
+    const selectedFid = isNonEmpty(value) ? normId(value) : null;
+    placeMarkers.forEach(({marker, fid}) => {
+      const active = selectedFid !== null && fid === selectedFid;
+      marker.setStyle({
+        weight: active ? 3 : 1.7,
+        color: '#24323d',
+        fillColor: active ? '#e0a13d' : '#934123',
+        fillOpacity: active ? 1 : .9
+      });
+      marker.setRadius(active ? 8 : 5);
+      if(active) marker.bringToFront();
+    });
+  }
+
+  return {map, presentGroup, othersGroup, setSelectedPlace};
 }
 
 function setupDeepZoomControls(media){
@@ -1078,10 +1095,12 @@ function populateMapInformation(mapRecord){
   requestAnimationFrame(() => panZoom.fitToViewport());
 
   let activeTag=null;
+  let miniMap=null;
   function selectTag(tag, scrollGallery = false){
     activeTag=tag;
     setActiveSelection(tag, scrollGallery);
     renderSelectedPlace(tag, featureByTagId.get(String(tag.id)), media.image || imgEl);
+    miniMap?.setSelectedPlace(tag.valore);
     if(scrollGallery && media.viewer)media.focus(tag.x,tag.y);
   }
 
@@ -1097,8 +1116,9 @@ function populateMapInformation(mapRecord){
   refreshThumbs();
   if(tags.length)selectTag(tags[0],false);
 
-  const miniMap = buildMiniMap('mini-map', tags, matches, features, selectTag);
+  miniMap = buildMiniMap('mini-map', tags, matches, features, selectTag);
   if(miniMap){
+    miniMap.setSelectedPlace(activeTag?.valore);
     requestAnimationFrame(() => {
       miniMap.map.invalidateSize();
       if(miniMap.presentGroup.getLayers().length){
