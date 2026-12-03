@@ -5,7 +5,9 @@
   const U = window.MapsDataUtils;
   if(!root || !U) return;
 
-  const ASSET = 'images/other_images/archives/portal/';
+  // CSS custom-property URLs must be absolute: otherwise the browser resolves
+  // them against portal.css, not against the HTML document's base URL.
+  const ASSET = new URL('images/other_images/archives/portal/', document.baseURI).href;
   const PLACEHOLDER = 'images/other_images/placeholders/map_generic_placeholder.svg';
   const ASMO_KEY = 'asmo';
   const MUNICIPALITIES = {

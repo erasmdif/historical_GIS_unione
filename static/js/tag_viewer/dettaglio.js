@@ -236,6 +236,7 @@ function placePins(pinLayer, tags, onClick, imgEl){
 }
 
 function makeThumbDataURL(imgEl, x01, y01, outW = 320, outH = 190){
+  if(!imgEl) return null;
   if(!Number.isFinite(x01) || !Number.isFinite(y01)) return null;
 
   const imageWidth = imgEl.naturalWidth;
@@ -253,7 +254,7 @@ function makeThumbDataURL(imgEl, x01, y01, outW = 320, outH = 190){
   canvas.width = outW;
   canvas.height = outH;
   const context = canvas.getContext('2d');
-  context.drawImage(
+  try { context.drawImage(
     imgEl,
     sourceX,
     sourceY,
@@ -265,6 +266,7 @@ function makeThumbDataURL(imgEl, x01, y01, outW = 320, outH = 190){
     outH
   );
   return canvas.toDataURL('image/jpeg', .86);
+  } catch(error) { console.warn('Anteprima ritaglio non disponibile:',error); return null; }
 }
 
 function createGalleryCard(tag, feature, imgEl, onSelect){
@@ -499,6 +501,19 @@ function buildMiniMap(elId, tags, matches, allFeatures, onSelect){
   });
 
   return {map, presentGroup, othersGroup};
+}
+
+function setupDeepZoomControls(media){
+  const viewer=media.viewer;
+  const zoom=factor=>{viewer.viewport.zoomBy(factor);viewer.viewport.applyConstraints();};
+  document.getElementById('btn-zoom-in')?.addEventListener('click',()=>zoom(1.25));
+  document.getElementById('btn-zoom-out')?.addEventListener('click',()=>zoom(1/1.25));
+  document.getElementById('btn-zoom-fit')?.addEventListener('click',()=>media.fit());
+  document.getElementById('btn-zoom-reset')?.addEventListener('click',()=>{
+    const item=viewer.world.getItemAt(0);if(!item)return;
+    viewer.viewport.zoomTo(item.imageToViewportZoom(1));viewer.viewport.applyConstraints();
+  });
+  return {fitToViewport:()=>media.fit()};
 }
 
 function setupPanZoom(){
@@ -972,7 +987,7 @@ function populateMapInformation(mapRecord){
   if(selectorPage) selectorPage.hidden = true;
   if(detailApp) detailApp.hidden = false;
 
-  const imgEl = document.getElementById('raster-img');
+  let imgEl = document.getElementById('raster-img');
   const pinLayer = document.getElementById('pin-layer');
   const gallery = document.getElementById('tag-list');
 
@@ -1012,9 +1027,10 @@ function populateMapInformation(mapRecord){
     else window.close();
   });
 
+  let media=null;
   document.getElementById('btn-open-file')?.addEventListener('click', () => {
-    const url = imgEl.currentSrc || imgEl.src || imgUrl(mapRecord.path);
-    if(url) window.open(url, '_blank');
+    const url=imgUrl(mapRecord.path);
+    if(url)window.FullWidthResources.openOriginal(url);
   });
 
   let labelsOn = true;
@@ -1031,17 +1047,17 @@ function populateMapInformation(mapRecord){
 
   const imageUrl = imgUrl(mapRecord.path);
   setImageLoadingState('loading', 'Apertura dell’immagine ad alta risoluzione…');
-
-  try{
-    await window.FullWidthResources.load(imgEl, imageUrl);
-  }catch(error){
-    // decode() può fallire in alcuni browser anche quando il normale evento load
-    // arriva correttamente: verifichiamo prima di mostrare un errore definitivo.
-    if(!imgEl.complete || !imgEl.naturalWidth){
-      setImageLoadingState('error', 'Non è stato possibile aprire il file della mappa.');
-      throw error;
-    }
-    console.warn(error);
+  const rasterWrap=document.getElementById('raster-wrap');
+  const deepHost=document.createElement('div');deepHost.className='tag-deepzoom-host';
+  rasterWrap.before(deepHost);rasterWrap.hidden=true;
+  let refreshThumbs=()=>{};
+  media=await window.FullWidthResources.mount(deepHost,imageUrl,{
+    code:mapRecord.sigla,externalLoader:true,onStatus:setImageLoadingState,
+    onPreview:()=>refreshThumbs()
+  });
+  if(!media.viewer){
+    imgEl.replaceWith(media.image);imgEl=media.image;imgEl.id='raster-img';
+    rasterWrap.hidden=false;deepHost.remove();
   }
 
   const features = places?.features || [];
@@ -1055,28 +1071,31 @@ function populateMapInformation(mapRecord){
   const matches = tags.map(tag => featuresByFid.get(normId(tag.valore)) || null);
   const featureByTagId = new Map(tags.map((tag, index) => [String(tag.id), matches[index]]));
 
-  const panZoom = setupPanZoom();
+  const panZoom = media.viewer ? setupDeepZoomControls(media) : setupPanZoom();
   // Adatta subito l'immagine: la visualizzazione principale non deve dipendere
   // dal caricamento di Leaflet o dalla costruzione della mini-mappa.
   panZoom.fitToViewport();
   requestAnimationFrame(() => panZoom.fitToViewport());
 
+  let activeTag=null;
   function selectTag(tag, scrollGallery = false){
+    activeTag=tag;
     setActiveSelection(tag, scrollGallery);
-    renderSelectedPlace(tag, featureByTagId.get(String(tag.id)), imgEl);
+    renderSelectedPlace(tag, featureByTagId.get(String(tag.id)), media.image || imgEl);
+    if(scrollGallery && media.viewer)media.focus(tag.x,tag.y);
   }
 
-  placePins(pinLayer, tags, selectTag, imgEl);
+  const pins=placePins(pinLayer, tags, selectTag, media.viewer ? {naturalWidth:media.width,naturalHeight:media.height} : imgEl);
+  if(media.viewer)pins.forEach(pin=>media.addPin(pin,Number(pin.dataset.imageX),Number(pin.dataset.imageY)));
 
-  gallery.innerHTML = '';
-  if(tags.length){
-    tags.forEach((tag, index) => {
-      gallery.appendChild(createGalleryCard(tag, matches[index], imgEl, selectTag));
-    });
-    selectTag(tags[0], false);
-  }else{
-    gallery.innerHTML = '<div class="gallery-empty">Nessun luogo associato a questa mappa nel database corrente.</div>';
-  }
+  refreshThumbs=()=>{
+    gallery.innerHTML='';
+    if(tags.length)tags.forEach((tag,index)=>gallery.appendChild(createGalleryCard(tag,matches[index],media.image || imgEl,selectTag)));
+    else gallery.innerHTML='<div class="gallery-empty">Nessun luogo associato a questa mappa nel database corrente.</div>';
+    if(activeTag){setActiveSelection(activeTag,false);renderSelectedPlace(activeTag,featureByTagId.get(String(activeTag.id)),media.image || imgEl);}
+  };
+  refreshThumbs();
+  if(tags.length)selectTag(tags[0],false);
 
   const miniMap = buildMiniMap('mini-map', tags, matches, features, selectTag);
   if(miniMap){
@@ -1143,7 +1162,7 @@ function populateMapInformation(mapRecord){
   panZoom.fitToViewport();
   await afterTwoFrames();
   panZoom.fitToViewport();
-  setImageLoadingState('hidden');
+  if(deepHost.getAttribute('aria-busy')!=='true')setImageLoadingState('hidden');
 })().catch(error => {
   console.error(error);
   setImageLoadingState('error', error?.message || 'Errore durante l’apertura della carta storica.');

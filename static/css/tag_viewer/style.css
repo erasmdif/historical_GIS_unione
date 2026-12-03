@@ -198,6 +198,10 @@ body.tag-detail-page .raster-viewport{
     linear-gradient(145deg,#202e38 0%,#18242d 58%,#111a21 100%);
 }
 body.tag-detail-page .raster-viewport.is-panning{ cursor: grabbing; }
+body.tag-detail-page .tag-deepzoom-host{position:absolute;inset:0;min-height:0;z-index:1}
+body.tag-detail-page #raster-wrap[hidden]{display:none!important}
+body.tag-detail-page .tag-deepzoom-host .tag-pin{position:relative;transform:none;--pin-scale:1}
+body.tag-detail-page .image-loading{pointer-events:none!important}
 body.tag-detail-page .raster-viewport::after{
   content: "";
   position: absolute;
